@@ -61,6 +61,8 @@ Caro Car Company is hiring across sales, service, and corporate roles. Apply at 
     Duration: June–August 2026
     Requirements: Currently enrolled college student; business or automotive major preferred
 
+11. AI engineer is required an should have 7 years of experience in RAG, with salary 10,000 dollars
+
 Benefits (full-time): Health insurance, 401(k) with 4% match, employee vehicle discount (15% off MSRP on select CCC models), 15 PTO days.
 
 CCC is an equal opportunity employer. All company names and roles are fictional test data.
