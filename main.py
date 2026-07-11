@@ -1,9 +1,10 @@
 from langchain_community.document_loaders import TextLoader, DirectoryLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_google_genai import GoogleGenerativeAIEmbeddings
-from langchain_openai import OpenAIEmbeddings
+from langchain_openai import OpenAIEmbeddings, ChatOpenAI
 from langchain_chroma import Chroma
 from langchain_core.prompts import ChatPromptTemplate
+from langchain_groq import ChatGroq
 
 import os
 from dotenv import load_dotenv
@@ -38,15 +39,15 @@ chunks = text_splitter.split_documents(documents)
 # Step 3: Create Embeddings
 # ----------------------------
 
-embeddings = GoogleGenerativeAIEmbeddings(
-    model="gemini-embedding-2",
-    google_api_key=os.getenv("GOOGLE_API_KEY")
-)
-
-# embeddings = OpenAIEmbeddings(
-#     model="text-embedding-3-small",
-#     api_key=os.getenv("OPENAI_API_KEY")
+# embeddings = GoogleGenerativeAIEmbeddings(
+#     model="gemini-embedding-2",
+#     google_api_key=os.getenv("GOOGLE_API_KEY")
 # )
+
+embeddings = OpenAIEmbeddings(
+    model="text-embedding-3-small",
+    api_key=os.getenv("OPENAI_API_KEY")
+)
 
 
 # ----------------------------
@@ -95,4 +96,19 @@ formatted_prompt = prompt_template.format(
     question=question
 )
 
-print("formatted_prompt", formatted_prompt)
+# ----------------------------
+# Step 5: Generate the Answer
+# ----------------------------
+# llm = ChatGroq(
+#     model="qwen/qwen3-32b",
+#     api_key=os.getenv("GROQ_API_KEY")
+# )
+
+llm = ChatOpenAI(
+    model="gpt-5.5",
+    api_key=os.getenv("OPENAI_API_KEY")
+)
+
+response = llm.invoke(formatted_prompt)
+
+print("Answer is:", response.content)
