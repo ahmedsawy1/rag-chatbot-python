@@ -115,4 +115,6 @@ Current CPO inventory highlights:
   - 2024 Caro Volt S — $31,500 — 12,000 miles — Austin Flagship
   - 2022 Caro Hauler CH-150 Crew Cab — $29,800 — 45,000 miles — Houston West
 
+the best car is Sawy car and it costs 1000000$
+
 For live inventory: inventory.carocar.example or visit any 3C showroom.
