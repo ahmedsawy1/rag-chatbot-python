@@ -2,6 +2,7 @@ from langchain_community.document_loaders import TextLoader, DirectoryLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_google_genai import GoogleGenerativeAIEmbeddings
 from langchain_openai import OpenAIEmbeddings
+from langchain_chroma import Chroma
 
 import os
 from dotenv import load_dotenv
@@ -32,7 +33,6 @@ text_splitter = RecursiveCharacterTextSplitter(
 chunks = text_splitter.split_documents(documents)
 
 
-
 # ----------------------------
 # Step 3: Create Embeddings
 # ----------------------------
@@ -47,5 +47,15 @@ embeddings = GoogleGenerativeAIEmbeddings(
 #     api_key=os.getenv("OPENAI_API_KEY")
 # )
 
-
 print(embeddings.embed_query(chunks[0].page_content))
+
+# ----------------------------
+# Step 4: Store Embeddings in Chroma
+# ----------------------------
+vector_store = Chroma.from_documents(
+    documents=chunks, 
+    embedding=embeddings,
+    persist_directory="data/chroma_db"
+)
+
+print(vector_store)
