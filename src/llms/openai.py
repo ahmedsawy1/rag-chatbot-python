@@ -1,11 +1,7 @@
-from langchain_openai import OpenAIEmbeddings, ChatOpenAI
-import os
-from dotenv import load_dotenv
-
-load_dotenv()
-
+from langchain_openai import ChatOpenAI
+from src.core.config import config
 
 openai_llm = ChatOpenAI(
-    model="gpt-5.5",
-    api_key=os.getenv("OPENAI_API_KEY")
+    model=config.OPENAI_MODEL,
+    api_key=config.OPENAI_API_KEY
 )

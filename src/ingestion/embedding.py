@@ -1,11 +1,7 @@
 from langchain_openai import OpenAIEmbeddings
-import os
-from dotenv import load_dotenv
-
-load_dotenv()
-
+from src.core.config import config
 
 embeddings = OpenAIEmbeddings(
-    model="text-embedding-3-small",
-    api_key=os.getenv("OPENAI_API_KEY")
+    model=config.EMBEDDING_MODEL,
+    api_key=config.OPENAI_API_KEY
 )

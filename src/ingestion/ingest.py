@@ -1,8 +1,9 @@
 from langchain_community.document_loaders import TextLoader, DirectoryLoader
+from src.core.config import config
 
 loader = DirectoryLoader(
-    "data/",
-    glob="**/*.txt",
+    config.DATA_DIR,
+    glob=config.DATA_GLOB,
     loader_cls=TextLoader,
 )
 
