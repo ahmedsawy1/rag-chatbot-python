@@ -5,10 +5,10 @@ load_dotenv()
 
 class Config: 
     GROQ_API_KEY = os.getenv("GROQ_API_KEY")
-    GROQ_MODEL_NAME = "qwen/qwen3-32b"
+    GROQ_MODEL_NAME = "openai/gpt-oss-120b"
     
     OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
-    OPENAI_MODEL = "gpt-5.5"
+    OPENAI_MODEL = "gpt-5.4-mini"
     
     GOOGLE_API_KEY = os.getenv("GOOGLE_API_KEY")
 

@@ -14,5 +14,5 @@ def ask_question(question: str) -> str:
         question=question
     )
 
-    response = openai_llm.invoke(formatted_prompt)
+    response = groq_llm.invoke(formatted_prompt)
     return response.content

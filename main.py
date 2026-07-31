@@ -7,4 +7,4 @@ app = FastAPI()
 app.include_router(router)
 app = gr.mount_gradio_app(app, demo, path="/")
 
-demo.launch(share=True)
+demo.launch(share=True, inbrowser=True)
