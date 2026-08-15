@@ -20,8 +20,8 @@ class Config:
     DATA_GLOB = "**/*.txt"
 
     # Text splitting
-    CHUNK_SIZE = 1000
-    CHUNK_OVERLAP = 200
+    CHUNK_SIZE = 700
+    CHUNK_OVERLAP = 120
     
     # Vector store
     CHROMA_COLLECTION_NAME="ccc_docs"
