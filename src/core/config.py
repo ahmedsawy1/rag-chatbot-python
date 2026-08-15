@@ -24,6 +24,7 @@ class Config:
     CHUNK_OVERLAP = 200
     
     # Vector store
+    CHROMA_COLLECTION_NAME="ccc_docs"
     CHROMA_PERSIST_DIRECTORY = "data/chroma_db"
     
     # Retrieval
