@@ -73,5 +73,34 @@ def _bm25_search(query: str, metadata_filter: Filter = None) -> list[Document]:
     
     return scoped.invoke(query)
 
-retriever = vector_store.as_retriever(search_type=config.SEARCH_TYPE, search_kwargs={"k": config.RETRIEVER_K})
+
+def reciprocal_rank_fusion(
+    result_lists: list[list[Document]],
+    k: int = 60,
+    limit: int | None = None
+) -> list[Document]:
+    
+    scores: dict[str, float] = {}
+    docs_by_key: dict[str, Document] = {}
+    
+    for docs in result_lists:
+        seen: set[str] = set[str]()
+        rank = 0
+        
+        for doc in docs:
+            key = doc.page_content
+            
+            if key in seen:
+                continue
+            
+            seen.add(key)
+            rank += 1
+            
+            docs_by_key.setdefault(key, doc)
+            
+            # for RRF score
+            scores[key] = scores.get(key, 0.0) + 1.0 / (k + rank)
+        
+    ranked = sorted(scores, key=scores.get, reverse=True)
+    return [docs_by_key[key] for key in ranked[:limit]]    
 
