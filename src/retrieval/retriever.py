@@ -104,3 +104,23 @@ def reciprocal_rank_fusion(
     ranked = sorted(scores, key=scores.get, reverse=True)
     return [docs_by_key[key] for key in ranked[:limit]]    
 
+def _rerank(query: str, docs: list[Document], top_k: int) -> list[Document]:
+    """
+    Re-score candidates with a cross-encoder, which reads (query, document)
+    together instead of embedding them separately — slower, but better ranking.
+    """
+    if not docs or not config.RERANK_ENABLED:
+        return docs[:top_k]
+    
+    from flashrank import RerankRequest
+
+    passages = [
+        {"id": i, "text": doc.page_content}
+        for i, doc in enumerate(docs)
+    ]
+    
+    results = _get_ranker().rerank(RerankRequest(query=query, passages=passages))
+
+    return [docs[item["id"]] for item in results[:top_k]]
+    
+    

@@ -34,6 +34,7 @@ class Config:
     BM25_K = 20
     DENSE_K = 20
     
+    RERANK_ENABLED = True
     RERANK_MODEL = "ms-marco-MiniLM-L-12-v2"
     RERANK_CACHE_DIR = "data/flashrank_cache"
     
