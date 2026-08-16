@@ -31,4 +31,10 @@ class Config:
     SEARCH_TYPE = "similarity"
     RETRIEVER_K = 3
     
+    BM25_K = 20
+    DENSE_K = 20
+    
+    RERANK_MODEL = "ms-marco-MiniLM-L-12-v2"
+    RERANK_CACHE_DIR = "data/flashrank_cache"
+    
 config = Config()    
