@@ -123,4 +123,21 @@ def _rerank(query: str, docs: list[Document], top_k: int) -> list[Document]:
 
     return [docs[item["id"]] for item in results[:top_k]]
     
+class HybridRetriever:
+    """
+    Dense + BM25 → RRF → optional cross-encoder rerank.
+
+        retriever.invoke("what is the warranty?")
+        retriever.invoke("warranty", filter={"source_file": "warranty_service.txt"})
+    """
     
+    def invoke(self, query: str, filter: Filter = None) -> list[Document]:
+        candidates = reciprocal_rank_fusion(
+            [_dense_search(query, filter), _bm25_search(query, filter)],
+            k=config.RRF_K,
+            limit=config.FUSION_LIMIT
+        )
+        
+        return _rerank(query, candidates, config.RERANK_TOP_K)
+       
+retriever = HybridRetriever()      

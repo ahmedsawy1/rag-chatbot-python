@@ -28,12 +28,15 @@ class Config:
     CHROMA_PERSIST_DIRECTORY = "data/chroma_db"
     
     # Retrieval
-    SEARCH_TYPE = "similarity"
-    RETRIEVER_K = 3
+    SEARCH_TYPE = "hybrid"
     
     BM25_K = 20
     DENSE_K = 20
     
+    RRF_K = 60
+    FUSION_LIMIT= 40
+    
+    RERANK_TOP_K=5
     RERANK_ENABLED = True
     RERANK_MODEL = "ms-marco-MiniLM-L-12-v2"
     RERANK_CACHE_DIR = "data/flashrank_cache"
