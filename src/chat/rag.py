@@ -4,10 +4,21 @@ from src.llms.openai import openai_llm
 from src.llms.groq import groq_llm
 
 
-def fetch_context(question: str) -> list:
-    """Retrieve documents for a question (used by the app and by evaluation)."""
-    return retriever.invoke(question)
+def fetch_context(question: str, filter: dict | None = None) -> list:
+    """
+    Retrieve documents for a question (used by the app and by evaluation).
 
+    filter is optional metadata, e.g. {"source_file": "faq.txt"}.
+    Evaluation and existing callers keep working with fetch_context(question).
+    """
+    return retriever.invoke(question, filter=filter)
+
+def _format_context(documents: list) -> str:
+    blocks = []
+    for i, document in enumerate(documents, start=1):
+        blocks.append(f"[Excerpt {i}]\n{document.page_content}")
+        
+    return "\n\n".join(blocks)    
 
 def answer_question(question: str) -> tuple[str, list]:
     """
@@ -15,7 +26,7 @@ def answer_question(question: str) -> tuple[str, list]:
     Returns the generated answer and the retrieved documents.
     """
     retrieved_docs = fetch_context(question)
-    context = "\n\n".join(document.page_content for document in retrieved_docs)
+    context = _format_context(retrieved_docs)
 
     formatted_prompt = prompt_template.format(
         context=context,
