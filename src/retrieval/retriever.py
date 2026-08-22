@@ -12,6 +12,7 @@ Hybrid retrieval pipeline:
          top RERANK_TOP_K  → LLM context
 """
 
+import logging
 import re
 from functools import lru_cache
 from typing import Any
@@ -22,6 +23,7 @@ from src.ingestion.vectore_store import vector_store
 from src.core.config import config
 from src.ingestion.splitter import chunks
 
+logger = logging.getLogger(__name__)
 Filter = dict[str, Any] | None
 
 def _bm25_preprocess(text: str) -> list[str]:
@@ -112,17 +114,22 @@ def _rerank(query: str, docs: list[Document], top_k: int) -> list[Document]:
     if not docs or not config.RERANK_ENABLED:
         return docs[:top_k]
     
-    from flashrank import RerankRequest
+    try: 
+        from flashrank import RerankRequest
 
-    passages = [
-        {"id": i, "text": doc.page_content}
-        for i, doc in enumerate(docs)
-    ]
-    
-    results = _get_ranker().rerank(RerankRequest(query=query, passages=passages))
+        passages = [
+            {"id": i, "text": doc.page_content}
+            for i, doc in enumerate(docs)
+        ]
+        
+        results = _get_ranker().rerank(RerankRequest(query=query, passages=passages))
 
-    return [docs[item["id"]] for item in results[:top_k]]
+        return [docs[item["id"]] for item in results[:top_k]]
     
+    except Exception:
+        logger.exception("Reranker failed: using the results without reranking")
+        return docs[:top_k]
+        
 class HybridRetriever:
     """
     Dense + BM25 → RRF → optional cross-encoder rerank.

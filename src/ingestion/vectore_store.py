@@ -1,8 +1,11 @@
+import logging
 from langchain_chroma import Chroma
 
 from src.ingestion.splitter import chunks
 from src.ingestion.embedding import embeddings
 from src.core.config import config
+
+logger = logging.getLogger(__name__)
 
 def _build_vector_store() -> Chroma:
     store = Chroma(
@@ -24,5 +27,10 @@ def _build_vector_store() -> Chroma:
         persist_directory=config.CHROMA_PERSIST_DIRECTORY
     )
         
-
-vector_store = _build_vector_store()
+try: 
+    vector_store = _build_vector_store()
+except Exception:
+    logger.exception("Failed to initialize the vector store")
+    raise RuntimeError(
+        "Could not start the knowledge base. Check your embedding setup and try again."
+    ) from None    
