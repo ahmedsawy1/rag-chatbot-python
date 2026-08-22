@@ -52,7 +52,7 @@ def answer_question(question: str) -> tuple[str, list]:
     )
 
     try:
-        response = groq_llm.invo22ke(formatted_prompt)
+        response = groq_llm.invoke(formatted_prompt)
     except Exception:
         logger.exception("LLM request failed")
         raise ServiceUnavailableError(
