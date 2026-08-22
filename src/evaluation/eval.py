@@ -1,5 +1,6 @@
 import sys
 import math
+import logging
 from pydantic import BaseModel, Field
 from dotenv import load_dotenv
 
@@ -10,6 +11,7 @@ from src.llms.groq import groq_llm
 
 
 load_dotenv(override=True)
+logger = logging.getLogger(__name__)
 
 
 class RetrievalEval(BaseModel):
@@ -171,7 +173,12 @@ def evaluate_all_retrieval():
     tests = load_tests()
     total_tests = len(tests)
     for index, test in enumerate(tests):
-        result = evaluate_retrieval(test)
+        try:
+            result = evaluate_retrieval(test)
+        except Exception:
+            logger.exception("Retrieval evaluation failed for test %s", index)
+            continue
+        
         progress = (index + 1) / total_tests
         yield test, result, progress
 
@@ -181,7 +188,13 @@ def evaluate_all_answers():
     tests = load_tests()
     total_tests = len(tests)
     for index, test in enumerate(tests):
-        result = evaluate_answer(test)[0]
+        
+        try:
+            result = evaluate_answer(test)[0]
+        except Exception:
+            logger.exception("Answer evaluation failed for test %s", index)
+            continue
+        
         progress = (index + 1) / total_tests
         yield test, result, progress
 
@@ -248,38 +261,49 @@ def run_all_evaluations(limit: int | None = None, retrieval_only: bool = False):
         print(f"Test #{index}/{total - 1} | {test.category}")
         print(f"Question: {test.question}")
 
-        retrieval_result = evaluate_retrieval(test)
-        retrieval_scores.append(retrieval_result)
-        print(
-            f"Retrieval — MRR: {retrieval_result.mrr:.4f} | "
-            f"nDCG: {retrieval_result.ndcg:.4f} | "
-            f"Coverage: {retrieval_result.keyword_coverage:.1f}% "
-            f"({retrieval_result.keywords_found}/{retrieval_result.total_keywords})"
-        )
-
-        if not retrieval_only:
-            answer_result, generated_answer, _ = evaluate_answer(test)
-            answer_scores.append(answer_result)
-            print(f"Generated Answer: {generated_answer}")
+        try:
+            retrieval_result = evaluate_retrieval(test)
+            retrieval_scores.append(retrieval_result)
             print(
-                f"Answer — Accuracy: {answer_result.accuracy:.2f}/5 | "
-                f"Completeness: {answer_result.completeness:.2f}/5 | "
-                f"Relevance: {answer_result.relevance:.2f}/5"
+                f"Retrieval — MRR: {retrieval_result.mrr:.4f} | "
+                f"nDCG: {retrieval_result.ndcg:.4f} | "
+                f"Coverage: {retrieval_result.keyword_coverage:.1f}% "
+                f"({retrieval_result.keywords_found}/{retrieval_result.total_keywords})"
             )
-            print(f"Feedback: {answer_result.feedback}")
-
+        except Exception:
+            logger.exception("Retrieval evaluation failed for test %s", index)   
+            print(f"ERROR: Retrieval evaluation failed for test #{index}. Skipping.")
+            print()
+            continue
+        
+        if not retrieval_only:
+            try: 
+                answer_result, generated_answer, _ = evaluate_answer(test)
+                answer_scores.append(answer_result)
+                print(f"Generated Answer: {generated_answer}")
+                print(
+                    f"Answer — Accuracy: {answer_result.accuracy:.2f}/5 | "
+                    f"Completeness: {answer_result.completeness:.2f}/5 | "
+                    f"Relevance: {answer_result.relevance:.2f}/5"
+                )
+                print(f"Feedback: {answer_result.feedback}")
+            except Exception:
+                    logger.exception("Answer evaluation failed for test %s", index)   
+                    print(f"ERROR: Answer evaluation failed for test #{index}. Skipping.")
         print()
 
+    completed = len(retrieval_scores)
     print(f"{'=' * 80}")
     print("SUMMARY")
     print(f"{'=' * 80}")
-    print(f"Tests run: {total}")
-    print(f"Avg MRR: {sum(r.mrr for r in retrieval_scores) / total:.4f}")
-    print(f"Avg nDCG: {sum(r.ndcg for r in retrieval_scores) / total:.4f}")
-    print(
-        f"Avg Keyword Coverage: "
-        f"{sum(r.keyword_coverage for r in retrieval_scores) / total:.1f}%"
-    )
+    print(f"Tests completed: {completed}/{total}")
+    if completed:
+        print(f"Avg MRR: {sum(r.mrr for r in retrieval_scores) / total:.4f}")
+        print(f"Avg nDCG: {sum(r.ndcg for r in retrieval_scores) / total:.4f}")
+        print(
+            f"Avg Keyword Coverage: "
+            f"{sum(r.keyword_coverage for r in retrieval_scores) / total:.1f}%"
+        )
 
     if answer_scores:
         print(f"Avg Accuracy: {sum(a.accuracy for a in answer_scores) / total:.2f}/5")
