@@ -1,8 +1,18 @@
+import logging
 import gradio as gr
-from src.chat.rag import ask_question
+from src.chat.rag import ask_question, ServiceUnavailableError
+
+logger = logging.getLogger(__name__)
 
 def respond(message: str, history: list) -> str:
-    return ask_question(message)
+    try:
+        return ask_question(message)
+    except (ValueError, ServiceUnavailableError) as e:
+        return str(e)
+    except Exception:
+        logger.exception("Unexpected error in Gradio chat")
+        return "Sorry, something went wrong. Please try again"
+        
 
 demo = gr.ChatInterface(
     fn=respond,
