@@ -1,8 +1,14 @@
+import logging
+
 from src.retrieval.retriever import retriever
 from src.prompts.main_prompt import prompt_template
 from src.llms.openai import openai_llm
 from src.llms.groq import groq_llm
 
+logger = logging.getLogger(__name__)
+
+class ServiceUnavailableError(Exception):
+    """Raised when retrieval or the LLM temporarily fails"""
 
 def fetch_context(question: str, filter: dict | None = None) -> list:
     """
@@ -25,7 +31,19 @@ def answer_question(question: str) -> tuple[str, list]:
     Run the full RAG pipeline.
     Returns the generated answer and the retrieved documents.
     """
-    retrieved_docs = fetch_context(question)
+    
+    if not question or not question.strip():
+        raise ValueError("Please enter a question.")
+    
+    try: 
+        retrieved_docs = fetch_context(question)
+    except Exception:
+        logger.exception("Retrieval Failed")
+        
+        raise ServiceUnavailableError(
+            "Sorry, I couldn't search the knowledge base right now. Please try again later"
+        )
+            
     context = _format_context(retrieved_docs)
 
     formatted_prompt = prompt_template.format(
@@ -33,7 +51,14 @@ def answer_question(question: str) -> tuple[str, list]:
         question=question,
     )
 
-    response = groq_llm.invoke(formatted_prompt)
+    try:
+        response = groq_llm.invo22ke(formatted_prompt)
+    except Exception:
+        logger.exception("LLM request failed")
+        raise ServiceUnavailableError(
+            "Sorry, the AI service is temporarily unavailable. Please try again later."
+        )
+        
     return response.content, retrieved_docs
 
 
